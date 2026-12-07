@@ -35,6 +35,12 @@ input[type=file]{display:none}
 #res{background:#0d0d0d;padding:2.5dvh 3vw;gap:5vw}
 #result{height:100%;width:auto;max-width:48vw;object-fit:contain;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.7);background:#fff}
 @media (orientation:portrait){#cam,#res{flex-direction:column}#stage{max-width:100%;height:auto;width:100%;max-height:60%}#panel{width:100%}#result{max-width:80vw}}
+#full{position:fixed;inset:0;z-index:50;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+#full.on{display:flex}
+#full img{flex:1 1 auto;min-height:0;max-width:100%;object-fit:contain;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#full p{margin:0;font:700 clamp(16px,3.2dvh,24px)/1.3 "Helvetica Neue",Arial,sans-serif;text-align:center;color:#fff}
+#full button{min-height:52px;padding:12px 28px}
+#result{-webkit-touch-callout:default}
 </style></head><body>
 <div id="start" class="screen on">
 <svg id="booth" viewBox="0 0 420 600" xmlns="http://www.w3.org/2000/svg" aria-label="Photobooth">
@@ -116,11 +122,12 @@ input[type=file]{display:none}
   <img id="result" alt="Your Worldview 2026 photo strip">
   <div id="panel2" style="width:290px;display:flex;flex-direction:column;gap:14px">
     <button type="button" id="save">Save image</button>
+    <button type="button" id="showfull" class="alt">Open full photo</button>
     <button type="button" id="again" class="alt">Retake</button>
     <p class="priv" style="font-size:14px">If Save does not start, press and hold the picture and choose Save to Photos.</p>
   </div>
 </div>
-<script>
+<div id="full"><p>Press and hold the photo, then tap "Save to Photos" (Guardar en Fotos).</p><img id="fullimg" alt="Your Worldview 2026 photo strip"><button type="button" id="closefull" class="alt">Close</button></div><script>
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};var vid=$('vid');
@@ -284,7 +291,7 @@ async function shoot(){
 function finish(){(document.fonts&&document.fonts.load?document.fonts.load('700 84px WVDidone','WORLDVIEW 2026'):Promise.resolve()).then(doFinish,doFinish)}
 function doFinish(){
   var cv=compose(frames,'strip');$('result').src=cv.toDataURL('image/jpeg',.92);
-  cv.toBlob(function(b){window.__blob=b},'image/jpeg',.92);show('res');
+  window.__blob=null;window.__file=null;cv.toBlob(function(b){window.__blob=b;try{window.__file=new File([b],'worldview-2026.jpg',{type:'image/jpeg'})}catch(e){}},'image/jpeg',.92);show('res');
 }
 function enter(){
   if($('start').classList.contains('go'))return;$('start').classList.add('go');
@@ -301,10 +308,18 @@ $('file').onchange=function(e){
     frames=[];for(var i=0;i<3;i++){var im=imgs[i%imgs.length];im.__mirror=false;frames.push(im)}finish();e.target.value='';
   });
 };
+function openFull(){$('fullimg').src=$('result').src;$('full').classList.add('on')}
+$('closefull').onclick=function(){$('full').classList.remove('on')};
+$('showfull').onclick=openFull;
 $('save').onclick=function(){
-  var b=window.__blob;if(!b)return;var file=null;try{file=new File([b],'worldview-2026.jpg',{type:'image/jpeg'})}catch(e){}
-  if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android|Macintosh/i.test(navigator.userAgent)&&'ontouchend' in document){navigator.share({files:[file]}).catch(function(){});return}
-  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='worldview-2026.jpg';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);
+  var f=window.__file;
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
+    navigator.share({files:[f]}).catch(function(err){if(!err||err.name!=='AbortError')openFull()});
+    return;
+  }
+  var touch=('ontouchend' in document)||/iPhone|iPad/i.test(navigator.userAgent);
+  if(touch||!window.__blob){openFull();return}
+  var a=document.createElement('a');a.href=URL.createObjectURL(window.__blob);a.download='worldview-2026.jpg';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);
 };
 dots(0);
 if(/bw=1/.test(location.search))document.body.classList.add('bw');
