@@ -32,9 +32,16 @@ button.alt,label.btn{background:transparent;color:#fff}
 button:disabled{opacity:.35}
 input[type=file]{display:none}
 .priv{font-size:13px;color:#999;margin:4px 0 0;line-height:1.35}
-#res{background:#0d0d0d;padding:2.5dvh 3vw;gap:5vw}
+#res{background:#0d0d0d;padding:2.5dvh 3vw;gap:4vw}
 #result{height:100%;width:auto;max-width:48vw;object-fit:contain;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.7);background:#fff}
-@media (orientation:portrait){#cam,#res{flex-direction:column}#stage{max-width:100%;height:auto;width:100%;max-height:60%}#panel{width:100%}#result{max-width:80vw}}
+#panel2{width:290px;display:flex;flex-direction:column;gap:14px;flex:none}
+@media (orientation:portrait){#cam,#res{flex-direction:column}
+#stage{max-width:100%;height:auto;width:100%;max-height:60%}
+#panel{width:100%}
+#result{flex:0 1 auto;min-height:0;height:auto;max-height:100%;width:auto;max-width:min(92vw,52dvh)}
+#panel2{width:min(92vw,640px);display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#panel2 .priv{grid-column:1/-1;margin:0}
+}
 #full{position:fixed;inset:0;z-index:50;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
 #full.on{display:flex}
 #full img{flex:1 1 auto;min-height:0;max-width:100%;object-fit:contain;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
@@ -132,7 +139,7 @@ input[type=file]{display:none}
 
 <div id="res" class="screen">
   <img id="result" alt="Your Worldview 2026 photo strip">
-  <div id="panel2" style="width:290px;display:flex;flex-direction:column;gap:14px">
+  <div id="panel2">
     <button type="button" id="save">Save image</button>
     <button type="button" id="showfull" class="alt">Open full photo</button>
     <button type="button" id="qrbtn" class="alt">Get on my phone (QR)</button>
