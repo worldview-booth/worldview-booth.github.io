@@ -14,6 +14,10 @@ body.bw #booth{filter:grayscale(1)}
 .bulb:nth-child(2n){animation-delay:.6s}.bulb:nth-child(3n){animation-delay:1.2s}
 @keyframes tw{0%,100%{opacity:1}50%{opacity:.55}}
 .tap{position:absolute;bottom:2.2dvh;left:0;right:0;text-align:center;font-size:clamp(14px,2.2dvh,20px);letter-spacing:.2em;text-transform:uppercase;color:#cfc8bb;animation:tw 2s infinite}
+#pick{position:absolute;bottom:8dvh;left:0;right:0;display:flex;gap:16px;justify-content:center;z-index:2}
+#pick button{min-height:60px;padding:12px 26px;font-size:20px}
+#mrow{display:flex;gap:10px}
+#mrow button{flex:1;min-height:48px;padding:10px;font-size:17px}
 #cam{background:#0d0d0d;padding:2.5dvh 3vw;gap:3vw}
 #stage{position:relative;height:100%;max-width:calc(100% - 320px);aspect-ratio:4/3;max-height:100%;background:#1b1b1b;border:6px solid #fff;border-radius:16px;overflow:hidden;box-shadow:0 0 0 2px #000,0 10px 40px rgba(0,0,0,.6)}
 #vid{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:grayscale(1) contrast(1.05);display:none}
@@ -36,8 +40,8 @@ input[type=file]{display:none}
 #result{height:100%;width:auto;max-width:48vw;object-fit:contain;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.7);background:#fff}
 #panel2{width:290px;display:flex;flex-direction:column;gap:14px;flex:none}
 @media (orientation:portrait){#cam,#res{flex-direction:column}
-#stage{max-width:100%;height:auto;width:100%;max-height:60%}
-#panel{width:100%}
+#stage{max-width:100%;height:auto;width:100%;max-height:60%;flex:0 1 auto;min-height:0}
+#panel{width:100%;flex:none}
 #result{flex:0 1 auto;min-height:0;height:auto;max-height:100%;width:auto;max-width:min(92vw,52dvh)}
 #panel2{width:min(92vw,640px);display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #panel2 .priv{grid-column:1/-1;margin:0}
@@ -116,7 +120,11 @@ input[type=file]{display:none}
 <rect x="305" y="230" width="36" height="28" fill="#222"/><rect x="305" y="263" width="36" height="28" fill="#555"/><rect x="305" y="296" width="36" height="28" fill="#888"/>
 <text x="323" y="345" text-anchor="middle" font-family="WVDidone,Georgia,serif" font-weight="700" font-size="8" fill="#111">2026</text>
 </svg>
-<div class="tap">Tap to enter</div>
+<div id="pick">
+  <button type="button" id="pkw">흑백 (B&amp;W)</button>
+  <button type="button" id="pkc" class="alt">컬러 (Color)</button>
+</div>
+<div class="tap">Tap booth to enter</div>
 </div>
 
 <div id="cam" class="screen">
@@ -128,6 +136,10 @@ input[type=file]{display:none}
   <div id="panel">
     <h1>Worldview<br>2026</h1>
     <div class="dots" id="dots"></div>
+    <div id="mrow">
+      <button type="button" id="mbw">흑백</button>
+      <button type="button" id="mco" class="alt">컬러</button>
+    </div>
     <button type="button" id="snap" disabled>Take 3 photos</button>
     <button type="button" id="flip" class="alt" disabled>Flip camera</button>
     <label class="btn" for="file">Use photos from device</label>
@@ -2456,7 +2468,7 @@ var qrcode = function() {
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};var vid=$('vid');
-var COLORS=['#111111','#8a8a8a','#3a3a3a','#bdbdbd','#5e5e5e','#d9d9d9'];var BLUE='#111111',CREAM='#ffffff';
+var GRAYS=['#111111','#8a8a8a','#3a3a3a','#bdbdbd','#5e5e5e','#d9d9d9'];var BLUES=['#14365f','#5b84bd','#27558f','#9dbbdc','#1d4e89','#c9dbee'];var COLORS=GRAYS.slice();var BLUE='#111111',CREAM='#ffffff';
 /* ---------- puzzle piece drawing ---------- */
 // tabs: [top,right,bottom,left]  1 = knob out, -1 = notch, 0 = flat
 function edge(c,ax,ay,bx,by,t,s){
@@ -2558,9 +2570,9 @@ function drawPhoto(c,src,x,y,w,h,mirror){
   if(mirror){c.translate(x+w,y);c.scale(-1,1);c.drawImage(src,cx,cy,cw,ch,0,0,w,h)}
   else c.drawImage(src,cx,cy,cw,ch,x,y,w,h);
   c.restore();
-  var im=c.getImageData(x,y,w,h),d=im.data;
+  if(!CM){var im=c.getImageData(x,y,w,h),d=im.data;
   for(var i=0;i<d.length;i+=4){var g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];d[i]=d[i+1]=d[i+2]=g}
-  c.putImageData(im,x,y);
+  c.putImageData(im,x,y);}
   c.lineWidth=10;c.strokeStyle='#fff';rr(c,x,y,w,h,10);c.stroke();
 }
 
@@ -2571,6 +2583,7 @@ function compose(list,m){
   var H=HEAD+n*PH+(n-1)*GAP+(m==='strip'?0:0)+FOOT+20;
   var cv=document.createElement('canvas');cv.width=W;cv.height=H;
   var c=cv.getContext('2d');
+  COLORS=CM?BLUES:GRAYS;
   c.fillStyle=CREAM;c.fillRect(0,0,W,H);
   // soft paper dots
   c.fillStyle='rgba(0,0,0,.05)';for(var yy=20;yy<H;yy+=40)for(var xx=((yy/40)%2?20:40);xx<W;xx+=40){c.beginPath();c.arc(xx,yy,2,0,7);c.fill()}
@@ -2618,6 +2631,12 @@ function doFinish(){
   var cv=compose(frames,'strip');window.__stc=cv;$('result').src=cv.toDataURL('image/jpeg',.92);
   window.__blob=null;window.__file=null;cv.toBlob(function(b){window.__blob=b;try{window.__file=new File([b],'worldview-2026.jpg',{type:'image/jpeg'})}catch(e){}},'image/jpeg',.92);show('res');
 }
+var CM=false;
+function setMode(cm){CM=cm;['pkw','mbw'].forEach(function(k){$(k).classList.toggle('alt',CM)});['pkc','mco'].forEach(function(k){$(k).classList.toggle('alt',!CM)});vid.style.filter=CM?'none':''}
+$('pkw').onclick=function(e){e.stopPropagation();setMode(false);enter()};
+$('pkc').onclick=function(e){e.stopPropagation();setMode(true);enter()};
+$('mbw').onclick=function(){setMode(false)};
+$('mco').onclick=function(){setMode(true)};
 function enter(){
   if($('start').classList.contains('go'))return;$('start').classList.add('go');
   startCam();setTimeout(function(){show('cam');$('start').classList.remove('go')},750);
@@ -2687,6 +2706,7 @@ if(pm){
 }
 dots(0);
 if(/bw=1/.test(location.search))document.body.classList.add('bw');
+if(/color=1/.test(location.search))setMode(true);
 /* test helper */
 var dm=location.search.match(/demo=(cam|res)/);
 if(dm){
