@@ -2615,7 +2615,7 @@ async function shoot(){
 }
 function finish(){(document.fonts&&document.fonts.load?document.fonts.load('700 84px WVDidone','WORLDVIEW 2026'):Promise.resolve()).then(doFinish,doFinish)}
 function doFinish(){
-  var cv=compose(frames,'strip');$('result').src=cv.toDataURL('image/jpeg',.92);
+  var cv=compose(frames,'strip');window.__stc=cv;$('result').src=cv.toDataURL('image/jpeg',.92);
   window.__blob=null;window.__file=null;cv.toBlob(function(b){window.__blob=b;try{window.__file=new File([b],'worldview-2026.jpg',{type:'image/jpeg'})}catch(e){}},'image/jpeg',.92);show('res');
 }
 function enter(){
@@ -2650,12 +2650,23 @@ $('save').onclick=function(){
 /* ---------- optional phone QR (temporary private link) ---------- */
 var SB='https://keeybxavcuwucjvtjgoo.supabase.co',SBK='sb_publishable_6WVuAUSkIKiGDhfDwvq9yg_GmPiGfc-',PAGE='https://worldview-booth.github.io/';var curId=null;
 function sb(fn,body){return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SBK,'Authorization':'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})}
+function uploadData(){
+  var cv=window.__stc;if(!cv)return $('result').src;
+  var tries=[[1,.85],[.85,.82],[.7,.8],[.55,.75],[.42,.7]],d='';
+  for(var i=0;i<tries.length;i++){
+    var sc=tries[i][0],q=tries[i][1],c2=document.createElement('canvas');
+    c2.width=Math.round(cv.width*sc);c2.height=Math.round(cv.height*sc);
+    c2.getContext('2d').drawImage(cv,0,0,c2.width,c2.height);
+    d=c2.toDataURL('image/jpeg',q);if(d.length<=1800000)return d;
+  }
+  return d;
+}
 function qrReset(){$('qrh').textContent='Send this photo to your phone';$('qrt').style.display='block';$('qrt').textContent='Your photo will be uploaded to a temporary online link that expires in 24 hours. Anyone with the link can view it.';$('qrbox').style.display='none';$('qrnote').style.display='none';$('qrgo').style.display='block';$('qrgo').disabled=false;$('qrgo').textContent='Create QR code';$('qrdel').style.display='none';$('qrx').textContent='Cancel';curId=null}
 $('qrbtn').onclick=function(){qrReset();$('qr').classList.add('on')};
 $('qrx').onclick=function(){$('qr').classList.remove('on');qrReset()};
 $('qrgo').onclick=function(){
   $('qrgo').disabled=true;$('qrgo').textContent='Uploading...';
-  sb('put_photo',{d:$('result').src}).then(function(id){
+  sb('put_photo',{d:uploadData()}).then(function(id){
     curId=id;var q=qrcode(0,'M');q.addData(PAGE+'#p='+id);q.make();
     var n=q.getModuleCount(),cell=Math.max(4,Math.floor(560/(n)));var cv=$('qrcv');cv.width=cv.height=n*cell;var c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#000';
     for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))c.fillRect(k*cell,r*cell,cell,cell);
