@@ -7,14 +7,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0d0d;color:#fff;fon
 .screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center}
 .screen.on{display:flex}
 #start{background:radial-gradient(ellipse at 50% 35%,#2a2520 0%,#0d0d0d 70%);flex-direction:column;cursor:pointer}
-#booth{height:min(94dvh,150vw);width:auto;aspect-ratio:420/600;transition:transform .8s cubic-bezier(.6,0,.3,1),opacity .8s;transform-origin:50% 52%}
+#booth{height:min(78dvh,150vw);width:auto;aspect-ratio:420/600;transition:transform .8s cubic-bezier(.6,0,.3,1),opacity .8s;transform-origin:50% 52%}
 #start.go #booth{transform:scale(2.6) translateY(4%);opacity:0}
 body.bw #booth{filter:grayscale(1)}
 .bulb{animation:tw 2.4s ease-in-out infinite}
 .bulb:nth-child(2n){animation-delay:.6s}.bulb:nth-child(3n){animation-delay:1.2s}
 @keyframes tw{0%,100%{opacity:1}50%{opacity:.55}}
-.tap{position:absolute;bottom:2.2dvh;left:0;right:0;text-align:center;font-size:clamp(14px,2.2dvh,20px);letter-spacing:.2em;text-transform:uppercase;color:#cfc8bb;animation:tw 2s infinite}
-#pick{position:absolute;bottom:8dvh;left:0;right:0;display:flex;gap:16px;justify-content:center;z-index:2}
+.tap{position:static;margin:2dvh 0 0;text-align:center;font-size:clamp(14px,2.2dvh,20px);letter-spacing:.2em;text-transform:uppercase;color:#cfc8bb;animation:tw 2s infinite}
+#pick{position:static;display:flex;gap:16px;justify-content:center;margin-top:2.5dvh;z-index:2}
 #pick button{min-height:60px;padding:12px 26px;font-size:20px}
 #mrow{display:flex;gap:10px}
 #mrow button{flex:1;min-height:48px;padding:10px;font-size:17px}
